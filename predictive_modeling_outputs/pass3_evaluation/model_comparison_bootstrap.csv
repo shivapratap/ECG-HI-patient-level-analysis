@@ -1,0 +1,7 @@
+analysis_level,metric,model_a,model_b,difference_model_a_minus_model_b,ci_low,ci_high,confidence_level,bootstrap_probability_difference_gt_zero,n_bootstrap_iterations_valid,resampling_unit,interpretation
+segment,macro_patient_auc_mean,primary_compact_3,non_hrv_extended_6,0.011145226704222506,-0.027055244452968995,0.04804712046029434,0.95,0.721,2000,patient,descriptive_internal_model_comparison
+patient_condition_median,paired_ordering_accuracy,primary_compact_3,non_hrv_extended_6,0.0,-0.15,0.15,0.95,0.3335,2000,patient,descriptive_internal_model_comparison
+segment,macro_patient_auc_mean,primary_compact_3,rhythm_inclusive_8,0.03036993875447901,-0.04366921324210876,0.10614524269914395,0.95,0.7955,2000,patient,descriptive_internal_model_comparison
+patient_condition_median,paired_ordering_accuracy,primary_compact_3,rhythm_inclusive_8,-0.05,-0.25,0.1,0.95,0.172,2000,patient,descriptive_internal_model_comparison
+segment,macro_patient_auc_mean,non_hrv_extended_6,rhythm_inclusive_8,0.0192247120502565,-0.04287837949860022,0.09272310836441558,0.95,0.7165,2000,patient,descriptive_internal_model_comparison
+patient_condition_median,paired_ordering_accuracy,non_hrv_extended_6,rhythm_inclusive_8,-0.05,-0.15,0.0,0.95,0.0,2000,patient,descriptive_internal_model_comparison

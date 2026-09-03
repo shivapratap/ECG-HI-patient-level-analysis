@@ -1,0 +1,7 @@
+candidate_set,analysis_level,n_outer_folds,mean_threshold,median_threshold,threshold_q25,threshold_q75,minimum_threshold,maximum_threshold
+non_hrv_extended_6,patient_condition_median,20,0.546,0.54,0.52,0.555,0.46,0.68
+primary_compact_3,patient_condition_median,20,0.517,0.51,0.5,0.525,0.47,0.59
+rhythm_inclusive_8,patient_condition_median,20,0.5395000000000001,0.54,0.5375000000000001,0.55,0.46,0.58
+non_hrv_extended_6,segment,20,0.46849999999999997,0.47,0.44,0.55,0.24,0.59
+primary_compact_3,segment,20,0.46399999999999997,0.475,0.41,0.53,0.23,0.58
+rhythm_inclusive_8,segment,20,0.528,0.545,0.5175000000000001,0.58,0.23,0.62

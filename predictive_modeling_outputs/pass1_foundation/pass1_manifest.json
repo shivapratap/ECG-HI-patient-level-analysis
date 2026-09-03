@@ -1,0 +1,69 @@
+{
+  "pipeline_version": "pass1_foundation_v1",
+  "created_at_utc": "2026-07-29T02:14:25.049264+00:00",
+  "data_file": "/Users/shivangayathri/Library/CloudStorage/OneDrive-Amritauniversity/MyStudents/Asha/Feature Detection for HI/20PatientsFinalData.xlsx",
+  "data_file_sha256": "95d37541f5be86e5c21e2d2e27f515024ebb8768f5439ce2dec6b884a2eb0795",
+  "scorecard_file": "/Users/shivangayathri/Library/CloudStorage/OneDrive-Amritauniversity/MyStudents/Asha/Feature Detection for HI/final_candidate_scorecard.csv",
+  "scorecard_file_sha256": "83834f21e88a9c2dc8c516c7caa31e87e230e764232aeccede6cc71d4aede137",
+  "sheet_name": "20PatientsFinalData",
+  "output_dir": "/Users/shivangayathri/Library/CloudStorage/OneDrive-Amritauniversity/MyStudents/Asha/Feature Detection for HI/predictive_modeling_outputs/pass1_foundation",
+  "random_seed_reserved_for_later_passes": 20260728,
+  "n_segments": 1260,
+  "n_patients": 20,
+  "n_outer_preprocessing_folds": 20,
+  "all_preprocessing_folds_passed": true,
+  "candidate_sets": {
+    "primary_compact_3": {
+      "features": [
+        "kurtosis",
+        "QRS_mean",
+        "entropyProfiled_maximum_sampleEntropy"
+      ],
+      "role": "Primary low-complexity model using the three primary exploratory candidates.",
+      "includes_hrv": false
+    },
+    "non_hrv_extended_6": {
+      "features": [
+        "kurtosis",
+        "QRS_mean",
+        "entropyProfiled_maximum_sampleEntropy",
+        "fuzzyEntropy",
+        "fd_median",
+        "entropyProfiled_standardDeviation_sampleEntropy"
+      ],
+      "role": "Secondary model adding the three non-HRV secondary exploratory candidates.",
+      "includes_hrv": false
+    },
+    "rhythm_inclusive_8": {
+      "features": [
+        "kurtosis",
+        "QRS_mean",
+        "entropyProfiled_maximum_sampleEntropy",
+        "fuzzyEntropy",
+        "fd_median",
+        "entropyProfiled_standardDeviation_sampleEntropy",
+        "HRV_pNN50",
+        "HRV_MeanNN"
+      ],
+      "role": "Exploratory rhythm-inclusive model adding two rhythm-sensitive HRV candidates.",
+      "includes_hrv": true
+    }
+  },
+  "preprocessing": {
+    "imputation": "training patient-condition median pooled across training patients",
+    "center": "median_of_training_patient_condition_medians",
+    "scale": "iqr_of_training_patient_condition_medians",
+    "scale_fallbacks": [
+      "MAD",
+      "standard_deviation",
+      "unit_scale"
+    ],
+    "test_patient_parameters_used": false
+  },
+  "sample_weighting": {
+    "raw_patient_total": 1.0,
+    "raw_condition_total_per_patient": 0.5,
+    "normalized_to_mean_one": true
+  },
+  "pass1_scope": "Data validation, locked candidate sets, patient-condition aggregation, fold-safe imputation/scaling, equal patient-condition weighting, and 20-fold preprocessing leakage audit. No classifier was fitted."
+}

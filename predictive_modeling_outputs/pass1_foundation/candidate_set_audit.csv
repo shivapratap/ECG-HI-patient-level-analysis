@@ -1,0 +1,18 @@
+candidate_set,feature_order,feature,role,includes_hrv_model,present_in_dataset,present_in_scorecard,final_candidate_category,dominant_direction,final_evidence_score
+primary_compact_3,1,kurtosis,Primary low-complexity model using the three primary exploratory candidates.,0,1,1,primary_exploratory_candidate,increase,11
+primary_compact_3,2,QRS_mean,Primary low-complexity model using the three primary exploratory candidates.,0,1,1,primary_exploratory_candidate,increase,10
+primary_compact_3,3,entropyProfiled_maximum_sampleEntropy,Primary low-complexity model using the three primary exploratory candidates.,0,1,1,primary_exploratory_candidate,decrease,10
+non_hrv_extended_6,1,kurtosis,Secondary model adding the three non-HRV secondary exploratory candidates.,0,1,1,primary_exploratory_candidate,increase,11
+non_hrv_extended_6,2,QRS_mean,Secondary model adding the three non-HRV secondary exploratory candidates.,0,1,1,primary_exploratory_candidate,increase,10
+non_hrv_extended_6,3,entropyProfiled_maximum_sampleEntropy,Secondary model adding the three non-HRV secondary exploratory candidates.,0,1,1,primary_exploratory_candidate,decrease,10
+non_hrv_extended_6,4,fuzzyEntropy,Secondary model adding the three non-HRV secondary exploratory candidates.,0,1,1,secondary_exploratory_candidate,decrease,8
+non_hrv_extended_6,5,fd_median,Secondary model adding the three non-HRV secondary exploratory candidates.,0,1,1,secondary_exploratory_candidate,decrease,7
+non_hrv_extended_6,6,entropyProfiled_standardDeviation_sampleEntropy,Secondary model adding the three non-HRV secondary exploratory candidates.,0,1,1,secondary_exploratory_candidate,decrease,7
+rhythm_inclusive_8,1,kurtosis,Exploratory rhythm-inclusive model adding two rhythm-sensitive HRV candidates.,1,1,1,primary_exploratory_candidate,increase,11
+rhythm_inclusive_8,2,QRS_mean,Exploratory rhythm-inclusive model adding two rhythm-sensitive HRV candidates.,1,1,1,primary_exploratory_candidate,increase,10
+rhythm_inclusive_8,3,entropyProfiled_maximum_sampleEntropy,Exploratory rhythm-inclusive model adding two rhythm-sensitive HRV candidates.,1,1,1,primary_exploratory_candidate,decrease,10
+rhythm_inclusive_8,4,fuzzyEntropy,Exploratory rhythm-inclusive model adding two rhythm-sensitive HRV candidates.,1,1,1,secondary_exploratory_candidate,decrease,8
+rhythm_inclusive_8,5,fd_median,Exploratory rhythm-inclusive model adding two rhythm-sensitive HRV candidates.,1,1,1,secondary_exploratory_candidate,decrease,7
+rhythm_inclusive_8,6,entropyProfiled_standardDeviation_sampleEntropy,Exploratory rhythm-inclusive model adding two rhythm-sensitive HRV candidates.,1,1,1,secondary_exploratory_candidate,decrease,7
+rhythm_inclusive_8,7,HRV_pNN50,Exploratory rhythm-inclusive model adding two rhythm-sensitive HRV candidates.,1,1,1,secondary_rhythm_sensitive_candidate,decrease,9
+rhythm_inclusive_8,8,HRV_MeanNN,Exploratory rhythm-inclusive model adding two rhythm-sensitive HRV candidates.,1,1,1,secondary_rhythm_sensitive_candidate,increase,9
