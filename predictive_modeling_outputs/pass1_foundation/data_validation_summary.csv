@@ -1,0 +1,12 @@
+metric,value
+data_file,/Users/shivangayathri/Library/CloudStorage/OneDrive-Amritauniversity/MyStudents/Asha/Feature Detection for HI/20PatientsFinalData.xlsx
+sheet_name,20PatientsFinalData
+n_rows,1260
+n_columns_after_standardization,64
+n_unique_patients,20
+n_PreHI_segments,593
+n_HI_segments,667
+n_patients_with_both_conditions,20
+n_candidate_features,8
+n_exact_duplicate_rows,0
+class_condition_mismatch_count,0

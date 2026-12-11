@@ -1,0 +1,2 @@
+feature,exclusion_reason
+fd_minimum,Excluded from predictive candidate sets because the final scorecard classified it as exploratory_or_downgraded with dominant no-change direction.

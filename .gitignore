@@ -181,3 +181,11 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+# Local/private
+20Patients_MedicationDetails.csv
+.DS_Store
+*.DS_Store
+.ipynb_checkpoints/
+.virtual_documents/
+analysis_outputs/

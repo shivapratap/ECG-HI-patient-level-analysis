@@ -670,8 +670,10 @@ For each shortlisted feature and each patient, the pipeline determines whether t
 
 - agrees with the cohort direction,
 - disagrees with the cohort direction,
-- shows neutral/no change,
+- shows neutral/no change (an exact-zero patient change is neutral, not a disagreement),
 - or is missing.
+
+Directional agreement is only evaluated for features whose cohort-level direction is signed (`increase` or `decrease`). Features without a signed direction are marked ineligible (`not_applicable`): they receive no agreement credit and no low-agreement penalty. Eligibility is recorded in `directional_agreement_eligibility_audit.csv`.
 
 It then adds clinical context, such as:
 
@@ -687,6 +689,7 @@ This helps explain why some patients may not follow the dominant cohort-level fe
 
 ### Outputs
 
+- `directional_agreement_eligibility_audit.csv`
 - `patient_feature_agreement_table.csv`
 - `feature_agreement_summary.csv`
 - `patient_disagreement_summary.csv`
@@ -724,8 +727,8 @@ The final scorecard combines evidence from:
 - primary patient-level paired statistics,
 - global and feature-family FDR correction,
 - redundancy filtering,
-- HRV-valid subgroup analysis,
-- supportive mixed-effects modelling,
+- HRV-valid subgroup analysis (descriptive context only; no HRV-specific credit, penalty or tier override),
+- supportive mixed-effects direction (the mixed-model direction point is retained; mixed-model significance earns no score, `score_lmm_fdr` = 0),
 - sensitivity analysis,
 - leave-one-patient-out influence analysis,
 - patient-level agreement/disagreement analysis,
@@ -743,7 +746,7 @@ Final categories include:
 |---|---|
 | `primary_exploratory_candidate` | Stronger exploratory support within this cohort |
 | `secondary_exploratory_candidate` | Moderate exploratory support |
-| `secondary_rhythm_sensitive_candidate` | Candidate feature whose interpretation is affected by rhythm/HRV-valid subgroup results |
+| `secondary_rhythm_sensitive_candidate` | Retained for backward compatibility; no longer assigned in v1.1.0 (common tier rules apply to all features) |
 | `exploratory_or_downgraded` | Weaker, mixed, or less interpretable evidence |
 
 ### Outputs

@@ -1,0 +1,7 @@
+candidate_set,analysis_level,primary_metric,primary_metric_value,primary_metric_ci_low,primary_metric_ci_high
+non_hrv_extended_6,patient_condition_median,paired_ordering_accuracy,0.75,0.55,0.95
+primary_compact_3,patient_condition_median,paired_ordering_accuracy,0.75,0.55,0.95
+rhythm_inclusive_8,patient_condition_median,paired_ordering_accuracy,0.8,0.6,0.95
+non_hrv_extended_6,segment,macro_patient_auc_mean,0.6668547848565289,0.5263958312284291,0.8013283089149633
+primary_compact_3,segment,macro_patient_auc_mean,0.6780000115607513,0.5327346803894882,0.816455719659447
+rhythm_inclusive_8,segment,macro_patient_auc_mean,0.6476300728062723,0.528745378272633,0.7703324649960527
