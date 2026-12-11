@@ -4337,32 +4337,24 @@ def stage15_patient_agreement_disagreement_analysis() -> pd.DataFrame:
         how="left",
     )
 
-    # Agreement is defined against the primary cohort dominant direction.
-    # If the cohort dominant direction is no_change, agreement means patient
-    # also shows no_change. This mainly affects fd_minimum.
+    # A signed cohort direction is required; zero patient changes are neutral.
+    agreement["directional_agreement_eligible"] = agreement["cohort_dominant_direction"].isin(["increase", "decrease"])
+    eligibility = direction_reference[["feature", "cohort_dominant_direction"]].copy()
+    eligibility["directional_agreement_eligible"] = eligibility["cohort_dominant_direction"].isin(["increase", "decrease"])
+    eligibility["reason"] = np.where(eligibility["directional_agreement_eligible"], "eligible", "cohort direction not signed")
+    save_dataframe(eligibility, config.AGREEMENT_DIR / "directional_agreement_eligibility_audit.csv")
 
     def _agreement_status(row):
+        if not row["directional_agreement_eligible"]:
+            return "not_applicable"
         observed = row.get("observed_direction", "")
-        cohort = row.get("cohort_dominant_direction", "")
-
-        if row.get("paired_observation_available", 0) != 1:
+        if row.get("paired_observation_available", 0) != 1 or observed not in ["increase", "decrease", "no_change"]:
             return "missing_pair"
-
-        if cohort in ["", "missing", "tie_or_mixed"] or pd.isna(cohort):
-            return "cohort_direction_unavailable"
-
-        if observed == cohort:
-            return "agree"
-
         if observed == "no_change":
             return "neutral_no_change"
+        return "agree" if observed == row["cohort_dominant_direction"] else "disagree"
 
-        return "disagree"
-
-    agreement["agreement_status"] = agreement.apply(
-        _agreement_status,
-        axis=1,
-    )
+    agreement["agreement_status"] = agreement.apply(_agreement_status, axis=1)
 
     agreement["agrees_with_cohort_direction"] = (
         agreement["agreement_status"] == "agree"
@@ -4480,7 +4472,8 @@ def stage15_patient_agreement_disagreement_analysis() -> pd.DataFrame:
         n_neutral = int((sub["agreement_status"] == "neutral_no_change").sum())
         n_missing = int((sub["agreement_status"] == "missing_pair").sum())
 
-        if n_available > 0:
+        direction_eligible = bool(sub["directional_agreement_eligible"].iloc[0])
+        if n_available > 0 and direction_eligible:
             prop_agree = n_agree / n_available
             prop_disagree = n_disagree / n_available
             prop_neutral = n_neutral / n_available
@@ -4536,6 +4529,7 @@ def stage15_patient_agreement_disagreement_analysis() -> pd.DataFrame:
                 "feature": feature,
                 "feature_family": infer_feature_family(feature),
                 "cohort_dominant_direction": cohort_direction,
+                "directional_agreement_eligible": direction_eligible,
                 "cohort_wilcoxon_p": cohort_p,
                 "cohort_direction_consistency": cohort_consistency,
                 "n_patient_pairs_available": n_available,
@@ -4573,7 +4567,8 @@ def stage15_patient_agreement_disagreement_analysis() -> pd.DataFrame:
     patient_rows = []
 
     for patient_id, sub in agreement.groupby(config.PATIENT_ID_COL):
-        n_features_available = int((sub["paired_observation_available"] == 1).sum())
+        sub = sub[sub["directional_agreement_eligible"]].copy()
+        n_features_available = int((sub["agreement_status"] != "missing_pair").sum())
         n_agree = int((sub["agreement_status"] == "agree").sum())
         n_disagree = int((sub["agreement_status"] == "disagree").sum())
         n_neutral = int((sub["agreement_status"] == "neutral_no_change").sum())
@@ -4659,8 +4654,11 @@ def stage15_patient_agreement_disagreement_analysis() -> pd.DataFrame:
     for feature in shortlisted_features:
         feature_sub = agreement[
             (agreement["feature"] == feature)
-            & (agreement["paired_observation_available"] == 1)
+            & (agreement["directional_agreement_eligible"])
+            & (agreement["agreement_status"] != "missing_pair")
         ].copy()
+        if feature_sub.empty:
+            continue
 
         for flag in config.AGREEMENT_CLINICAL_FLAGS_TO_SUMMARIZE:
             if flag not in feature_sub.columns:
@@ -4716,7 +4714,8 @@ def stage15_patient_agreement_disagreement_analysis() -> pd.DataFrame:
                 }
             )
 
-    clinical_flag_disagreement_summary = pd.DataFrame(clinical_rows).sort_values(
+    clinical_columns = ["feature", "feature_family", "clinical_flag", "n_flag_positive", "n_flag_negative", "n_disagree_flag_positive", "n_disagree_flag_negative", "prop_disagree_flag_positive", "prop_disagree_flag_negative", "difference_in_disagreement_proportion_positive_minus_negative", "note"]
+    clinical_flag_disagreement_summary = pd.DataFrame(clinical_rows, columns=clinical_columns).sort_values(
         [
             "feature",
             "difference_in_disagreement_proportion_positive_minus_negative",
@@ -4733,7 +4732,7 @@ def stage15_patient_agreement_disagreement_analysis() -> pd.DataFrame:
     # Feature-patient disagreement matrix
     # -----------------------------------------------------------------
 
-    matrix_input = agreement[
+    matrix_input = agreement.loc[agreement["directional_agreement_eligible"],
         [
             config.PATIENT_ID_COL,
             "feature",
@@ -4751,11 +4750,14 @@ def stage15_patient_agreement_disagreement_analysis() -> pd.DataFrame:
         }
     )
 
-    feature_patient_matrix = matrix_input.pivot(
-        index=config.PATIENT_ID_COL,
-        columns="feature",
-        values="agreement_code",
-    ).reset_index()
+    if matrix_input.empty:
+        feature_patient_matrix = agreement[[config.PATIENT_ID_COL]].drop_duplicates().copy()
+    else:
+        feature_patient_matrix = matrix_input.pivot(
+            index=config.PATIENT_ID_COL,
+            columns="feature",
+            values="agreement_code",
+        ).reset_index()
 
     save_dataframe(
         feature_patient_matrix,
@@ -5041,6 +5043,7 @@ def stage16_final_candidate_scorecard() -> pd.DataFrame:
 
     agreement_cols = [
         "feature",
+        "directional_agreement_eligible",
         "n_patient_pairs_available",
         "n_agree",
         "n_disagree",
@@ -5120,7 +5123,7 @@ def stage16_final_candidate_scorecard() -> pd.DataFrame:
                 }
             )
 
-    clinical_context = pd.DataFrame(clinical_context_rows)
+    clinical_context = pd.DataFrame(clinical_context_rows, columns=["feature", "top_clinical_disagreement_context"])
 
     scorecard = scorecard.merge(
         clinical_context,
@@ -5206,9 +5209,8 @@ def stage16_final_candidate_scorecard() -> pd.DataFrame:
         scorecard["lmm_agrees_with_primary_direction"] == 1
     ).fillna(False).astype(int) * 1
 
-    scorecard["score_lmm_fdr"] = (
-        scorecard["lmm_fdr_significant"] == 1
-    ).fillna(False).astype(int) * 1
+    # R3.7: model significance is not scored; direction support is retained.
+    scorecard["score_lmm_fdr"] = 0
 
     # Sensitivity
     scorecard["score_sensitivity_direction"] = (
@@ -5235,31 +5237,9 @@ def stage16_final_candidate_scorecard() -> pd.DataFrame:
         >= config.FINAL_SCORECARD_MIN_AGREEMENT_PROPORTION
     ).fillna(False).astype(int) * 1
 
-    # HRV-valid subgroup
-    # Only applies to HRV features. Non-HRV features receive 0, not a penalty.
+    # R3.11 decision: HRV subgroup evidence is descriptive context only.
     scorecard["score_hrv_valid_support"] = 0
-
-    hrv_mask = scorecard["feature_family"] == "HRV"
-
-    scorecard.loc[
-        hrv_mask
-        & (scorecard["hrv_valid_direction_agrees_with_full_cohort"] == 1)
-        & (scorecard["hrv_valid_wilcoxon_p"] < 0.10),
-        "score_hrv_valid_support",
-    ] = 1
-
-    # Penalties / caution flags
     scorecard["penalty_hrv_valid_weakened"] = 0
-
-    scorecard.loc[
-        hrv_mask
-        & (
-            (scorecard["hrv_valid_direction_agrees_with_full_cohort"] != 1)
-            | (scorecard["hrv_valid_wilcoxon_p"] >= 0.10)
-            | (scorecard["hrv_valid_wilcoxon_p"].isna())
-        ),
-        "penalty_hrv_valid_weakened",
-    ] = -1
 
     scorecard["penalty_low_agreement"] = (
         scorecard["prop_agree"] < config.FINAL_SCORECARD_MIN_AGREEMENT_PROPORTION
@@ -5323,9 +5303,6 @@ def stage16_final_candidate_scorecard() -> pd.DataFrame:
         primary_patient_level_supported = (
             primary_raw_p_supported or primary_bootstrap_supported
         )
-
-        if feature_family == "HRV" and hrv_weakened:
-            return "secondary_rhythm_sensitive_candidate"
 
         if (
             pd.notna(score)
@@ -5694,6 +5671,8 @@ def stage17_final_workbook_export() -> Path:
                 "sheet_name": "LOO_Summary",
                 "description": "Stage 14 leave-one-patient-out summary.",
             },
+            {"sheet_name": "Agreement_Eligibility", "description": "Eligibility by cohort direction; ineligible features have no agreement score."},
+            {"sheet_name": "Patient_Feature_Agreement", "description": "Patient-feature classifications, including ineligible and missing records."},
             {
                 "sheet_name": "Feature_Agreement",
                 "description": "Stage 15 feature-level patient agreement summary.",
@@ -5805,6 +5784,12 @@ def stage17_final_workbook_export() -> Path:
         ),
         "Feature_Agreement": _load_csv(
             config.AGREEMENT_DIR / "feature_agreement_summary.csv"
+        ),
+        "Agreement_Eligibility": _load_csv(
+            config.AGREEMENT_DIR / "directional_agreement_eligibility_audit.csv"
+        ),
+        "Patient_Feature_Agreement": _load_csv(
+            config.AGREEMENT_DIR / "patient_feature_agreement_table.csv"
         ),
         "Patient_Disagreement": _load_csv(
             config.AGREEMENT_DIR / "patient_disagreement_summary.csv"

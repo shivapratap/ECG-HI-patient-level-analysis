@@ -14,8 +14,8 @@ from pathlib import Path
 PACKAGE_DIR = Path(__file__).resolve().parent
 PROJECT_ROOT = PACKAGE_DIR.parent
 
-DATA_FILE = PROJECT_ROOT / "20PatientsFinalData.xlsx"
-SCORECARD_FILE = PROJECT_ROOT / "final_candidate_scorecard.csv"
+DATA_FILE = PROJECT_ROOT / "data" / "processed" / "20PatientsFinalData.xlsx"
+SCORECARD_FILE = PACKAGE_DIR / "locked_inputs" / "final_candidate_scorecard_v1.0.0a.csv"
 DATA_SHEET = "20PatientsFinalData"
 PASS1_OUTPUT_DIR = PROJECT_ROOT / "predictive_modeling_outputs" / "pass1_foundation"
 PASS2_OUTPUT_DIR = PROJECT_ROOT / "predictive_modeling_outputs" / "pass2_nested_modeling"

@@ -1,0 +1,10 @@
+feature,cohort_dominant_direction,directional_agreement_eligible,reason
+QRS_mean,increase,True,eligible
+HRV_pNN50,decrease,True,eligible
+entropyProfiled_maximum_sampleEntropy,decrease,True,eligible
+kurtosis,increase,True,eligible
+HRV_MeanNN,increase,True,eligible
+fuzzyEntropy,decrease,True,eligible
+fd_minimum,no_change,False,cohort direction not signed
+fd_median,decrease,True,eligible
+entropyProfiled_standardDeviation_sampleEntropy,decrease,True,eligible

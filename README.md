@@ -94,7 +94,10 @@ ECG-HI-patient-level-analysis/
 │   ├── utils.py
 │   ├── stages.py
 │   └── run_pipeline.py
+├── predictive_modeling/
+├── predictive_modeling_outputs/
 ├── outputs/
+├── CHANGELOG.md
 ├── requirements.txt
 ├── LICENSE
 └── README.md
@@ -238,18 +241,30 @@ Important outputs include:
 
 When applied to the cardiogenic-shock–enriched HI cohort, the primary patient-level paired analysis did **not** identify any ECG-derived feature that survived global or feature-family false discovery rate correction. This defines the demonstration as exploratory rather than confirmatory.
 
-Within this FDR-null constraint, the framework's candidate-prioritization stage organized the remaining evidence into a nine-feature, four-tier exploratory scorecard:
+Within this FDR-null constraint, the framework's candidate-prioritization stage organized the remaining evidence into a nine-feature, three-tier exploratory scorecard:
 
 | Candidate tier | Features |
 |---|---|
-| Primary exploratory candidates | `kurtosis`, `QRS_mean`, `entropyProfiled_maximum_sampleEntropy` |
+| Primary exploratory candidates | `kurtosis`, `QRS_mean`, `HRV_pNN50`, `entropyProfiled_maximum_sampleEntropy`, `HRV_MeanNN` |
 | Secondary exploratory candidates | `fuzzyEntropy`, `fd_median`, `entropyProfiled_standardDeviation_sampleEntropy` |
-| Secondary rhythm-sensitive candidates | `HRV_pNN50`, `HRV_MeanNN` |
 | Exploratory/downgraded | `fd_minimum` |
 
-The HRV-derived features are treated separately because HRV interpretation depends on reliable beat-to-beat interval estimation and is sensitive to pacing, atrial fibrillation, R-peak detection errors, and rhythm irregularity.
+HRV-derived features follow the same scoring and tier rules as all other features (v1.1.0). Because HRV interpretation depends on reliable beat-to-beat interval estimation and is sensitive to pacing, atrial fibrillation, R-peak detection errors, and rhythm irregularity, the HRV-valid subgroup results are reported as descriptive context only and should be read alongside the tiers.
 
 This scorecard is an output of the framework's exploratory prioritization stage. It should not be interpreted as a validated biomarker set or as evidence of clinical deployability.
+
+---
+
+## Patient-independent predictive modelling (v1.1.0)
+
+`predictive_modeling/` is a leakage-safe, leave-one-patient-out nested modelling package (L2 logistic regression on locked 3-, 6- and 8-feature sets) evaluating Pre-HI versus During-HI in completely unseen patients. Results are in `predictive_modeling_outputs/`. It is an internal, descriptive evaluation, not a validated predictor. See `predictive_modeling/README.md`; run with:
+
+```bash
+pip install -r predictive_modeling/requirements.txt
+python -m predictive_modeling.run_predictive_pipeline
+```
+
+See `CHANGELOG.md` for what changed in v1.1.0.
 
 ---
 

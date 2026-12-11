@@ -49,8 +49,8 @@ while outputs remain in separate folders.
 
 ```text
 project_root/
-├── 20PatientsFinalData.xlsx
-├── final_candidate_scorecard.csv
+├── data/processed/20PatientsFinalData.xlsx
+├── predictive_modeling/locked_inputs/final_candidate_scorecard_v1.0.0a.csv   (frozen v1.0.0a scorecard used to lock candidate sets)
 ├── predictive_modeling/
 │   ├── modeling_config.py
 │   ├── preprocessing.py

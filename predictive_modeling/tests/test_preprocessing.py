@@ -24,7 +24,7 @@ from predictive_modeling.preprocessing import (
 @pytest.fixture(scope="module")
 def validated():
     return load_and_validate_modeling_data(
-        ROOT / "20PatientsFinalData.xlsx",
+        ROOT / "data" / "processed" / "20PatientsFinalData.xlsx",
         all_candidate_features(),
     )
 
@@ -37,7 +37,7 @@ def test_dataset_structure(validated):
 
 
 def test_locked_candidate_sets_match_scorecard(validated):
-    scorecard = pd.read_csv(ROOT / "final_candidate_scorecard.csv")
+    scorecard = pd.read_csv(ROOT / "predictive_modeling" / "locked_inputs" / "final_candidate_scorecard_v1.0.0a.csv")
     audit = validate_candidate_sets(validated.data.columns, scorecard)
     assert audit["present_in_dataset"].eq(1).all()
     assert audit["present_in_scorecard"].eq(1).all()
